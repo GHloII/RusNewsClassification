@@ -1,0 +1,54 @@
+{
+  "dataset": "data-silence/rus_news_classifier",
+  "encoder": "intfloat/multilingual-e5-small",
+  "llm": "Qwen/Qwen3-1.7B",
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "torch": "2.11.0+cu128",
+  "conditions": [
+    [
+      "zero",
+      0
+    ],
+    [
+      "random",
+      1
+    ],
+    [
+      "fixed",
+      1
+    ],
+    [
+      "nearest",
+      1
+    ],
+    [
+      "random",
+      3
+    ],
+    [
+      "fixed",
+      3
+    ],
+    [
+      "nearest",
+      3
+    ],
+    [
+      "random",
+      5
+    ],
+    [
+      "fixed",
+      5
+    ],
+    [
+      "nearest",
+      5
+    ]
+  ],
+  "seed": 42,
+  "pool_size": 2200,
+  "test_size": 220,
+  "text_chars": 900
+}

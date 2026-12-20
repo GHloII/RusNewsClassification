@@ -1,0 +1,60 @@
+{
+  "dataset": "data-silence/rus_news_classifier",
+  "splits": {
+    "train": 57530,
+    "test": 14383
+  },
+  "raw_rows": 71913,
+  "valid_rows": 71913,
+  "empty_or_missing": 0,
+  "duplicates": 496,
+  "duplicate_train": 360,
+  "duplicate_test": 51,
+  "overlap_unique_texts": 85,
+  "conflicting_unique_texts": 18,
+  "prefix_overlap_unique": 0,
+  "prefix_removed_train": 0,
+  "prefix_removed_test": 0,
+  "chars": {
+    "count": 71913.0,
+    "mean": 1268.0349867200646,
+    "std": 711.7170142173603,
+    "min": 18.0,
+    "50%": 1156.0,
+    "90%": 1874.0,
+    "95%": 2252.0,
+    "max": 35313.0
+  },
+  "words": {
+    "count": 71913.0,
+    "mean": 174.30016825886835,
+    "std": 103.98954041455185,
+    "min": 3.0,
+    "50%": 158.0,
+    "90%": 258.0,
+    "95%": 312.0,
+    "max": 6309.0
+  },
+  "clean_train": 57153,
+  "clean_test": 14246,
+  "pool_size": 2200,
+  "test_size": 220,
+  "seed": 42,
+  "pilot_size": 220,
+  "text_chars": 900,
+  "truncated_test": 164,
+  "truncated_pool": 1660,
+  "test_class_counts": {
+    "politics": 20,
+    "health": 20,
+    "science": 20,
+    "gloss": 20,
+    "culture": 20,
+    "travel": 20,
+    "economy": 20,
+    "conflicts": 20,
+    "climate": 20,
+    "society": 20,
+    "sports": 20
+  }
+}

@@ -1,0 +1,8 @@
+.venv/
+.hf-cache/
+.uv-cache/
+downloads/
+__pycache__/
+.render/
+smoke/
+*.partial

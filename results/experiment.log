@@ -1,0 +1,92 @@
+Устройство: cuda; PyTorch: 2.11.0+cu128
+EDA: 71913 исходных строк, пул 2200, тест 220
+Загрузка E5 и поиск соседей...
+Загрузка Qwen3...
+`torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+Loading checkpoint shards:  50%|█████     | 1/2 [00:04<00:04,  4.40s/it]
+Loading checkpoint shards: 100%|██████████| 2/2 [00:05<00:00,  2.22s/it]
+Loading checkpoint shards: 100%|██████████| 2/2 [00:05<00:00,  2.55s/it]
+Условия: [('zero', 0), ('random', 1), ('fixed', 1), ('nearest', 1), ('random', 3), ('fixed', 3), ('nearest', 3), ('random', 5), ('fixed', 5), ('nearest', 5)]; 220 новостей на каждое
+zero k=0: 40/220
+zero k=0: 80/220
+zero k=0: 120/220
+zero k=0: 160/220
+zero k=0: 200/220
+zero k=0: 220/220
+zero k=0: accuracy=0.4864, 19.0 с
+random k=1: 40/220
+random k=1: 80/220
+random k=1: 120/220
+random k=1: 160/220
+random k=1: 200/220
+random k=1: 220/220
+random k=1: accuracy=0.5636, 32.9 с
+fixed k=1: 40/220
+fixed k=1: 80/220
+fixed k=1: 120/220
+fixed k=1: 160/220
+fixed k=1: 200/220
+fixed k=1: 220/220
+fixed k=1: accuracy=0.5318, 32.3 с
+nearest k=1: 40/220
+nearest k=1: 80/220
+nearest k=1: 120/220
+nearest k=1: 160/220
+nearest k=1: 200/220
+nearest k=1: 220/220
+nearest k=1: accuracy=0.6909, 33.6 с
+random k=3: 40/220
+random k=3: 80/220
+random k=3: 120/220
+random k=3: 160/220
+random k=3: 200/220
+random k=3: 220/220
+random k=3: accuracy=0.5455, 65.6 с
+fixed k=3: 40/220
+fixed k=3: 80/220
+fixed k=3: 120/220
+fixed k=3: 160/220
+fixed k=3: 200/220
+fixed k=3: 220/220
+fixed k=3: accuracy=0.5773, 64.2 с
+nearest k=3: 40/220
+nearest k=3: 80/220
+nearest k=3: 120/220
+nearest k=3: 160/220
+nearest k=3: 200/220
+nearest k=3: 220/220
+nearest k=3: accuracy=0.7545, 66.8 с
+random k=5: 40/220
+random k=5: 80/220
+random k=5: 120/220
+random k=5: 160/220
+random k=5: 200/220
+random k=5: 220/220
+random k=5: accuracy=0.5409, 100.3 с
+fixed k=5: 40/220
+fixed k=5: 80/220
+fixed k=5: 120/220
+fixed k=5: 160/220
+fixed k=5: 200/220
+fixed k=5: 220/220
+fixed k=5: accuracy=0.5545, 98.1 с
+nearest k=5: 40/220
+nearest k=5: 80/220
+nearest k=5: 120/220
+nearest k=5: 160/220
+nearest k=5: 200/220
+nearest k=5: 220/220
+nearest k=5: accuracy=0.7409, 103.3 с
+ method  k   n  accuracy  macro_f1    seconds  mean_similarity
+   zero  0 220  0.486364  0.463720  18.959610              NaN
+ random  1 220  0.563636  0.546908  32.876333         0.773949
+  fixed  1 220  0.531818  0.529677  32.299975         0.781675
+nearest  1 220  0.690909  0.674562  33.570064         0.865468
+ random  3 220  0.545455  0.542436  65.600522         0.773748
+  fixed  3 220  0.577273  0.579512  64.185344         0.769431
+nearest  3 220  0.754545  0.744712  66.822418         0.858018
+ random  5 220  0.540909  0.528723 100.308200         0.773324
+  fixed  5 220  0.554545  0.546718  98.057882         0.768340
+nearest  5 220  0.740909  0.719537 103.250282         0.853801

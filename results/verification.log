@@ -1,0 +1,11 @@
+OK zero, k=0: 220 предсказаний; accuracy=0.4864
+OK random, k=1: 220 предсказаний; accuracy=0.5636
+OK fixed, k=1: 220 предсказаний; accuracy=0.5318
+OK nearest, k=1: 220 предсказаний; accuracy=0.6909
+OK random, k=3: 220 предсказаний; accuracy=0.5455
+OK fixed, k=3: 220 предсказаний; accuracy=0.5773
+OK nearest, k=3: 220 предсказаний; accuracy=0.7545
+OK random, k=5: 220 предсказаний; accuracy=0.5409
+OK fixed, k=5: 220 предсказаний; accuracy=0.5545
+OK nearest, k=5: 220 предсказаний; accuracy=0.7409
+УСПЕХ: 2200 предсказаний, 10 условий, 11 классов; все метрики пересчитаны.

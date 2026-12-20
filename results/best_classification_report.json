@@ -1,0 +1,81 @@
+{
+  "climate": {
+    "precision": 0.85,
+    "recall": 0.85,
+    "f1-score": 0.85,
+    "support": 20.0
+  },
+  "conflicts": {
+    "precision": 0.7083333333333334,
+    "recall": 0.85,
+    "f1-score": 0.7727272727272727,
+    "support": 20.0
+  },
+  "culture": {
+    "precision": 0.9375,
+    "recall": 0.75,
+    "f1-score": 0.8333333333333334,
+    "support": 20.0
+  },
+  "economy": {
+    "precision": 0.5714285714285714,
+    "recall": 0.8,
+    "f1-score": 0.6666666666666666,
+    "support": 20.0
+  },
+  "gloss": {
+    "precision": 1.0,
+    "recall": 0.4,
+    "f1-score": 0.5714285714285714,
+    "support": 20.0
+  },
+  "health": {
+    "precision": 0.75,
+    "recall": 0.9,
+    "f1-score": 0.8181818181818182,
+    "support": 20.0
+  },
+  "politics": {
+    "precision": 0.6818181818181818,
+    "recall": 0.75,
+    "f1-score": 0.7142857142857143,
+    "support": 20.0
+  },
+  "science": {
+    "precision": 0.7727272727272727,
+    "recall": 0.85,
+    "f1-score": 0.8095238095238095,
+    "support": 20.0
+  },
+  "society": {
+    "precision": 0.5833333333333334,
+    "recall": 0.35,
+    "f1-score": 0.4375,
+    "support": 20.0
+  },
+  "sports": {
+    "precision": 0.9,
+    "recall": 0.9,
+    "f1-score": 0.9,
+    "support": 20.0
+  },
+  "travel": {
+    "precision": 0.75,
+    "recall": 0.9,
+    "f1-score": 0.8181818181818182,
+    "support": 20.0
+  },
+  "accuracy": 0.7545454545454545,
+  "macro avg": {
+    "precision": 0.7731946084218813,
+    "recall": 0.7545454545454546,
+    "f1-score": 0.7447117276662731,
+    "support": 220.0
+  },
+  "weighted avg": {
+    "precision": 0.7731946084218811,
+    "recall": 0.7545454545454545,
+    "f1-score": 0.7447117276662731,
+    "support": 220.0
+  }
+}
