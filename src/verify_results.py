@@ -12,6 +12,12 @@ ROOT = Path(__file__).resolve().parent.parent / "results"
 
 
 def main():
+    """Проверяет согласованность сохранённых данных и результатов эксперимента.
+    
+    Проверяет независимость выборок, форму и норму эмбеддингов, число
+    предсказаний, метки и каждый способ выбора примеров. Независимо
+    пересчитывает accuracy, macro-F1 и матрицу ошибок. При расхождении
+    assert останавливает проверку, при успехе выводится подтверждение."""
     run = json.loads((ROOT / "run.json").read_text(encoding="utf-8"))
     pool, test = [pd.read_csv(ROOT / f"{name}.csv") for name in ("pool", "test")]
     pred = pd.read_csv(ROOT / "predictions.csv", keep_default_na=False)

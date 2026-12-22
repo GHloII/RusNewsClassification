@@ -19,11 +19,20 @@ CHUNK = 32 * 1024 * 1024
 
 
 def sha256(path):
+    """Вычисляет SHA-256 файла для проверки целостности скачанных весов.
+    
+    Читает данные через файловый объект и возвращает шестнадцатеричную
+    строку, которую можно сравнить с контрольной суммой издателя."""
     with path.open("rb") as handle:
         return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
 def transfer_part(url, partial, start, end):
+    """Скачивает один диапазон байтов файла весов и записывает его на место.
+    
+    Проверяет код HTTP 206 и точное число полученных байтов. Копирует
+    часть в заранее выделенный файл по смещению start, удаляет временный
+    файл части и возвращает start для отметки о завершении."""
     chunk_file = partial.with_name(f"{partial.name}.{start}.part")
     length = end - start + 1
     result = subprocess.run(["curl.exe", "-L", "-f", "-sS", "--retry", "4", "--retry-delay", "2",
@@ -40,6 +49,11 @@ def transfer_part(url, partial, start, end):
 
 
 def download(folder, repository, filename, length, digest):
+    """Загружает файл весов по частям с возобновлением и проверкой целостности.
+    
+    Пропускает уже проверенный файл. Сохраняет список готовых диапазонов,
+    скачивает оставшиеся параллельно и сверяет итоговый SHA-256.
+    После успешной проверки переименовывает сборку в целевой файл."""
     target = ROOT / folder / filename
     target.parent.mkdir(parents=True, exist_ok=True)
     if target.exists() and target.stat().st_size == length and sha256(target) == digest:

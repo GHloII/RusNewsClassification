@@ -44,23 +44,39 @@ METHODS = {"zero": "Zero-shot", "random": "Случайные", "fixed": "Фик
 
 
 def save_json(path, value):
+    """Сохраняет объект в JSON с русскими символами.
+    
+    Сначала записывает временный файл, затем заменяет целевой, чтобы при
+    прерывании записи ранее сохранённый результат оставался целым."""
     temporary = path.with_suffix(path.suffix + ".tmp")
     temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
     temporary.replace(path)
 
 
 def normalize(text):
+    """Приводит текст к форме для поиска дубликатов.
+    
+    Убирает пробелы по краям, объединяет пробельные символы и приводит
+    регистр к единой форме. Возвращает строку для сравнения записей."""
     return re.sub(r"\s+", " ", text.strip()).casefold()
 
 
 def balanced_sample(frame, per_class, seed):
+    """Формирует воспроизводимую выборку с равным числом новостей каждого класса.
+    
+    Из каждой группы выбирает до per_class записей с заданным seed,
+    затем перемешивает общий результат и сбрасывает индексы строк."""
     groups = [part.sample(n=min(per_class, len(part)), random_state=seed)
               for _, part in frame.groupby("label", sort=True)]
     return pd.concat(groups).sample(frac=1, random_state=seed).reset_index(drop=True)
 
 
 def prepare_data(out, args):
-    """EDA полного датасета; выборки строго из исходных train и test."""
+    """Загружает данные, выполняет EDA и подготавливает независимые выборки.
+    
+    Проверяет метки, пустые строки, дубликаты и пересечения train/test.
+    Исключает отдельную пробную выборку из итогового теста. Сохраняет
+    статистику, графики и CSV. Возвращает обучающий пул и тестовую таблицу."""
     local = ROOT / "downloads" / "data"
     files = {split: local / f"{split}-00000-of-00001.parquet" for split in ("train", "test")}
     if all(path.is_file() for path in files.values()):
@@ -146,6 +162,10 @@ def prepare_data(out, args):
 
 class Embedder:
     def __init__(self, device):
+        """Загружает токенизатор и encoder Multilingual E5-small.
+        
+        Использует локальные веса при их наличии, иначе получает модель
+        с Hugging Face. Переносит её на device и включает режим оценки."""
         self.device = device
         source = ROOT / "downloads" / "e5"
         source = str(source) if (source / "model.safetensors").exists() else ENCODER
@@ -154,6 +174,11 @@ class Embedder:
 
     @torch.inference_mode()
     def encode(self, texts, prefix, batch_size=32):
+        """Вычисляет нормализованные 384-мерные векторы для списка текстов.
+        
+        Добавляет префикс query: или passage:, обрабатывает тексты пакетами.
+        Усредняет векторы токенов с учётом маски заполнения и выполняет
+        L2-нормализацию. Возвращает массив NumPy размера число текстов × 384."""
         vectors = []
         for start in range(0, len(texts), batch_size):
             batch = [prefix + text for text in texts[start:start + batch_size]]
@@ -167,10 +192,16 @@ class Embedder:
 
 
 def shortened(text, limit):
+    """Объединяет пробельные символы и оставляет первые limit символов текста."""
     return re.sub(r"\s+", " ", text.strip())[:limit]
 
 
 def prompt(text, examples):
+    """Составляет диалог для Few-shot классификации новости.
+    
+    Системное сообщение задаёт категории. Каждая пара из examples
+    содержит текст новости и числовую метку известного класса.
+    Последнее сообщение содержит новую новость, которую предстоит оценить."""
     categories = "\n".join(f"{word}: {description}" for word, description in zip(CATEGORY_WORDS, CATEGORY_DESCRIPTIONS))
     instruction = ("Classify the Russian news article by its main topic. Output only one English category word. "
                    "Valid categories:\n" + categories)
@@ -184,6 +215,11 @@ def prompt(text, examples):
 
 class Classifier:
     def __init__(self, device):
+        """Подготавливает Qwen3 и токены допустимых названий категорий.
+        
+        Выбирает локальные веса или Hugging Face, включает режим оценки.
+        На CUDA использует float16. Проверяет, что каждый вариант ответа
+        с ведущим пробелом представлен ровно одним токеном."""
         self.device = device
         source = ROOT / "downloads" / "qwen"
         source = str(source) if (source / "model-00002-of-00002.safetensors").exists() else LLM
@@ -197,6 +233,13 @@ class Classifier:
 
     @torch.inference_mode()
     def classify(self, conversations):
+        """Определяет категории для пакета подготовленных диалогов.
+        
+        Применяет шаблон Qwen без рассуждений и дописывает Category:.
+        Берёт логиты следующего токена только для 11 допустимых классов.
+        Возвращает списки индексов классов и относительных оценок уверенности.
+        Softmax здесь нормируется среди кандидатов, поэтому оценка уверенности
+        сама по себе не гарантирует правильность ответа."""
         texts = [self.tokenizer.apply_chat_template(m, tokenize=False, add_generation_prompt=True,
                                                     enable_thinking=False) + "\nCategory:" for m in conversations]
         data = self.tokenizer(texts, padding=True, add_special_tokens=False, return_tensors="pt").to(self.device)
@@ -206,6 +249,11 @@ class Classifier:
 
 
 def selected_indices(method, k, row_index, fixed, rankings, pool_size, seed):
+    """Возвращает индексы k примеров из обучающего пула.
+    
+    zero даёт пустой список, fixed использует один общий набор,
+    random — воспроизводимый случайный набор для текущей новости,
+    nearest — первые k индексов рейтинга семантической близости."""
     if method == "zero":
         return []
     if method == "fixed":
@@ -216,6 +264,13 @@ def selected_indices(method, k, row_index, fixed, rankings, pool_size, seed):
 
 
 def evaluate(out, args, pool, test, device):
+    """Выполняет все условия эксперимента на одной тестовой выборке.
+    
+    Вычисляет эмбеддинги E5 и рейтинги соседей, затем загружает Qwen3.
+    Сравнивает zero-shot и три способа подбора при заданных k.
+    При нехватке видеопамяти уменьшает размер пакета и повторяет попытку.
+    После каждого условия сохраняет предсказания, затем параметры запуска.
+    Возвращает таблицу ответов модели по всем завершённым условиям."""
     pool_texts = [shortened(t, args.text_chars) for t in pool["text"]]
     test_texts = [shortened(t, args.text_chars) for t in test["text"]]
     print("Загрузка E5 и поиск соседей...", flush=True)
@@ -288,6 +343,11 @@ def evaluate(out, args, pool, test, device):
 
 
 def analyze(out, predictions):
+    """Рассчитывает метрики и формирует графики по фактическим предсказаниям.
+    
+    Для каждого условия сохраняет accuracy, macro-F1, время и близость
+    примеров. Выбирает лучшее условие по macro-F1 и accuracy, сохраняет
+    ошибочные новости, отчёт по классам и матрицу ошибок."""
     rows = []
     for (method, k), group in predictions.groupby(["method", "k"], sort=False):
         true, pred = group["true"], group["prediction"]
@@ -332,6 +392,11 @@ def analyze(out, predictions):
 
 
 def main():
+    """Обрабатывает параметры командной строки и запускает исследование.
+    
+    Проверяет размеры выборок и значения k, устанавливает seed,
+    выбирает CUDA или CPU и готовит данные. Параметр --eda-only
+    ограничивает запуск разведочным анализом данных."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ROOT / "results")
     parser.add_argument("--seed", type=int, default=42)

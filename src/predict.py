@@ -11,6 +11,12 @@ from experiment import Classifier, Embedder, LABELS, ROOT, RUSSIAN, prompt, shor
 
 
 def main():
+    """Запускает интерактивную классификацию произвольных новостей.
+    
+    Загружает сохранённый пул, эмбеддинги и ограничения эксперимента,
+    затем E5 и Qwen3. Для каждого текста выбирает k ближайших примеров,
+    показывает категорию и найденные новости. --text выполняет один запрос,
+    а при вводе с клавиатуры пустая строка завершает программу."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--text", help="Текст новости в кавычках; без параметра используется ввод с клавиатуры")
     parser.add_argument("--k", type=int, default=3)
